@@ -486,7 +486,8 @@ body.search-open .ph-search { transform: translate(-50%, 0) rotate(0); }
 
 /* ---------- homepage hero: purple-to-white gradient (matched to the previous purpleherb.in homepage) ---------- */
 .hero {
-  background: linear-gradient(180deg, #45346B 0%, #43326A 24%, #3B2F61 46%, #F4F4F4 97%, #FFFFFF 100%);
+  /* dark through the headline, then an even (eased, colour-corrected) fade that reaches pure white exactly at the hero's bottom edge */
+  background: linear-gradient(180deg, #45346B 0%, #43326A 24%, #3B2F61 44.0%, #3E3364 48.7%, #473D6C 53.3%, #554D79 58.0%, #686189 62.7%, #7E789B 67.3%, #9692AF 72.0%, #AFACC2 76.7%, #C7C5D5 81.3%, #DDDCE6 86.0%, #EFEEF3 90.7%, #FBFBFC 95.3%, #FFFFFF 100.0%);
 }
 .hero .label { color: #CFC3EE; }
 .hero__title { color: #FFFFFF; }
