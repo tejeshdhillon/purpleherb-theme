@@ -1,0 +1,88 @@
+{%- comment -%}
+  Opening logo animation — plays once per browser session, the first time someone opens the site.
+  The mountain rises, the flower spins down and blooms onto it, the wordmark is written in,
+  then the purple lifts away like a curtain. Tap / click / any key skips it.
+  Not shown inside the theme editor. Reduced motion: a short, still fade.
+{%- endcomment -%}
+{%- unless request.design_mode -%}
+<style>
+  .ph-intro { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow: hidden; cursor: pointer;
+    background: radial-gradient(120% 80% at 50% 38%, #4E3C7A 0%, #45346B 38%, #2E2357 72%, #231A4A 100%);
+    transition: transform 1s cubic-bezier(.7, 0, .2, 1), border-radius 1s cubic-bezier(.7, 0, .2, 1); will-change: transform; }
+  .ph-intro-skip .ph-intro { display: none; }
+  .ph-intro__in { display: flex; flex-direction: column; align-items: center; transition: transform 1s cubic-bezier(.7, 0, .2, 1), opacity .6s ease; }
+  .ph-intro__mark { position: relative; width: clamp(150px, 34vw, 220px); aspect-ratio: 2832 / 2316; }
+  .ph-intro__mark img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; }
+  /* the mountain rises from the ground */
+  .ph-intro__base { opacity: 0; clip-path: inset(68% 0 0 0); transform: translateY(18%); animation: ph-intro-rise .9s cubic-bezier(.2, .8, .2, 1) .15s forwards; }
+  /* the flower spins down and blooms */
+  .ph-intro__flower { opacity: 0; transform-origin: 50% 36%; transform: translateY(-60%) rotate(-300deg) scale(.25); animation: ph-intro-bloom 1.25s cubic-bezier(.3, 1.25, .5, 1) .35s forwards; }
+  /* a soft halo breathes out as it lands */
+  .ph-intro__halo { position: absolute; left: 50%; top: 36%; width: 120%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%) scale(.4); opacity: 0;
+    background: radial-gradient(closest-side, rgba(207, 195, 238, .38), rgba(207, 195, 238, 0)); animation: ph-intro-halo 1.4s ease-out 1.15s forwards; }
+  /* the wordmark is written in, left to right */
+  .ph-intro__word { margin-top: clamp(22px, 4vw, 30px); color: #fff; line-height: 0; clip-path: inset(0 100% 0 0); opacity: 0; transform: translateY(6px); animation: ph-intro-write .8s cubic-bezier(.6, 0, .2, 1) 1.15s forwards; }
+  .ph-intro__word svg { width: clamp(150px, 32vw, 196px); height: auto; display: block; }
+  .ph-intro__word path { fill: currentColor; }
+  .ph-intro__tag { margin: 16px 0 0; font: 500 10px/1.4 'Inter', system-ui, sans-serif; letter-spacing: .34em; text-transform: uppercase; color: #CFC3EE; opacity: 0; animation: ph-intro-fade .7s ease 1.6s forwards; }
+  @keyframes ph-intro-rise { to { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } }
+  @keyframes ph-intro-bloom { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+  @keyframes ph-intro-halo { 40% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.25); } }
+  @keyframes ph-intro-write { to { clip-path: inset(0 0 0 0); opacity: 1; transform: none; } }
+  @keyframes ph-intro-fade { to { opacity: 1; } }
+  /* exit: the purple lifts like a curtain, the logo drifts up with it */
+  .ph-intro.is-leaving { transform: translateY(-104%); border-radius: 0 0 50% 50% / 0 0 14vh 14vh; pointer-events: none; }
+  .ph-intro.is-leaving .ph-intro__in { transform: translateY(-14vh) scale(.92); opacity: 0; }
+  /* hold the homepage's own flower-drop until the curtain has lifted */
+  .ph-intro-on .dual-logo-upper { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) {
+    .ph-intro, .ph-intro__in { transition: opacity .4s ease; }
+    .ph-intro *, .ph-intro *::before { animation-duration: .01s !important; animation-delay: 0s !important; }
+    .ph-intro.is-leaving { transform: none; border-radius: 0; opacity: 0; }
+    .ph-intro.is-leaving .ph-intro__in { transform: none; }
+  }
+</style>
+<script>
+  (function () {
+    var seen = false;
+    try { seen = sessionStorage.getItem('ph-intro') === '1'; } catch (e) {}
+    document.documentElement.classList.add(seen ? 'ph-intro-skip' : 'ph-intro-on');
+  })();
+</script>
+<div class="ph-intro" id="ph-intro" aria-hidden="true">
+  <div class="ph-intro__in">
+    <div class="ph-intro__mark">
+      <span class="ph-intro__halo"></span>
+      <img class="ph-intro__base" src="{{ 'base.png' | asset_url }}" alt="" width="2831" height="2316" fetchpriority="high">
+      <img class="ph-intro__flower" src="{{ 'flower.png' | asset_url }}" alt="" width="2832" height="2316" fetchpriority="high">
+    </div>
+    <div class="ph-intro__word" data-ph-intro-word></div>
+    <p class="ph-intro__tag">Nature's rarest superfoods</p>
+  </div>
+</div>
+<script>
+  (function () {
+    var root = document.documentElement, el = document.getElementById('ph-intro');
+    if (!el || root.classList.contains('ph-intro-skip')) { if (el) el.parentNode.removeChild(el); return; }
+    try { sessionStorage.setItem('ph-intro', '1'); } catch (e) {}
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var start = Date.now(), MIN = reduce ? 700 : 2500, MAX = reduce ? 1500 : 4200, done = false;
+    function leave() {
+      if (done) return; done = true;
+      el.classList.add('is-leaving');
+      root.classList.remove('ph-intro-on');
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1100);
+    }
+    function whenReady() { setTimeout(leave, Math.max(0, MIN - (Date.now() - start))); }
+    /* the wordmark SVG arrives with wordmark.js at the end of the page */
+    document.addEventListener('DOMContentLoaded', function () {
+      var w = el.querySelector('[data-ph-intro-word]');
+      if (w && window.PH && PH.wordmark) w.innerHTML = PH.wordmark.replace(/role="img"\s*aria-label="[^"]*"/, 'aria-hidden="true" focusable="false"');
+    });
+    if (document.readyState === 'complete') whenReady(); else window.addEventListener('load', whenReady);
+    setTimeout(leave, MAX);
+    el.addEventListener('click', leave);
+    window.addEventListener('keydown', leave, { once: true });
+  })();
+</script>
+{%- endunless -%}

@@ -36,6 +36,7 @@
   endcase
 -%}
 <body data-page="{{ ph_page }}" data-root=""{% if template.name == 'product' %} data-handle="{{ product.handle }}"{% endif %}{% if ph_pinned %} data-pinned-logo{% endif %}>
+{%- render 'ph-intro' -%}
 <header data-ph-header></header>
 {{ content_for_layout }}
 <footer data-ph-footer></footer>
